@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    environment:
+      # These values must match the credentials in your server.js
+      DB_HOST: host.docker.internal 
+      DB_USER: root
+      DB_PASSWORD: Ijse@1234  # <-- Corrected password
+      DB_NAME: ecommerce_db
+      DB_PORT: 3306
+    volumes:
+      - ./backend:/app
+
+  frontend:
+    build: ./frontend/my-ecommerce-store
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+    depends_on:
+      - backend
