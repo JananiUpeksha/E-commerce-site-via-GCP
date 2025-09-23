@@ -1,4 +1,8 @@
 steps:
+  # Initialize and update submodules
+  - name: 'gcr.io/cloud-builders/git'
+    args: ['submodule', 'update', '--init', '--recursive']
+
   # Build the backend Docker image
   - name: 'gcr.io/cloud-builders/docker'
     args: 
@@ -41,6 +45,8 @@ steps:
       - '--platform=managed'
       - '--allow-unauthenticated'
       - '--set-env-vars=DB_HOST=34.9.171.12,DB_NAME=ecommerce_db,DB_PORT=3306'
+      - '--set-secrets=DB_USER=db-user:latest,DB_PASSWORD=db-password:latest'
+      - '--vpc-connector=projects/total-biplane-470512-s5/locations/us-east1/connectors/my-connector'
       - '--memory=256Mi'
       - '--timeout=300'
 
