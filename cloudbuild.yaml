@@ -1,0 +1,42 @@
+steps:
+# Build the backend Docker image
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['build', '-t', 'us-central1-docker.pkg.dev/$PROJECT_ID/my-ecommerce-images/backend:latest', './backend']
+  dir: '.'
+# Push the backend Docker image to Artifact Registry
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['push', 'us-central1-docker.pkg.dev/$PROJECT_ID/my-ecommerce-images/backend:latest']
+  dir: '.'
+
+# Build the frontend Docker image
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['build', '-t', 'us-central1-docker.pkg.dev/$PROJECT_ID/my-ecommerce-images/frontend:latest', './frontend']
+  dir: '.'
+# Push the frontend Docker image to Artifact Registry
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['push', 'us-central1-docker.pkg.dev/$PROJECT_ID/my-ecommerce-images/frontend:latest']
+  dir: '.'
+
+# Deploy the backend to Cloud Run
+- name: 'gcr.io/google.com/cloudsdk/cloud-sdk'
+  args:
+  - gcloud
+  - run
+  - deploy
+  - backend-service
+  - --image=us-central1-docker.pkg.dev/$PROJECT_ID/my-ecommerce-images/backend:latest
+  - --region=us-central1
+  - --platform=managed
+  - --allow-unauthenticated
+  - --set-env-vars=DB_HOST=host.docker.internal,DB_USER=root,DB_PASSWORD=online-store,DB_NAME=ecommerce_db,DB_PORT=3306
+# Deploy the frontend to Cloud Run
+- name: 'gcr.io/google.com/cloudsdk/cloud-sdk'
+  args:
+  - gcloud
+  - run
+  - deploy
+  - frontend-service
+  - --image=us-central1-docker.pkg.dev/$PROJECT_ID/my-ecommerce-images/frontend:latest
+  - --region=us-central1
+  - --platform=managed
+  - --allow-unauthenticated
