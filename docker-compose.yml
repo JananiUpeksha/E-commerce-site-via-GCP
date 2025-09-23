@@ -6,20 +6,35 @@ services:
     ports:
       - "5000:5000"
     environment:
-      # These values must match the credentials in your server.js
-      DB_HOST: host.docker.internal 
+      # Use .env file or local defaults matching cloudbuild.yaml
+      DB_HOST: db # Changed from host.docker.internal to service name
       DB_USER: root
-      DB_PASSWORD: Ijse@1234  # <-- Corrected password
+      DB_PASSWORD: Ijse@1234
       DB_NAME: ecommerce_db
       DB_PORT: 3306
     volumes:
-      - ./backend:/app
+      - ./backend:/app/backend # Adjusted to avoid overwriting WORKDIR
+    depends_on:
+      - db
 
   frontend:
     build: ./frontend/my-ecommerce-store
     ports:
       - "3000:3000"
     volumes:
-      - ./frontend:/app
+      - ./frontend/my-ecommerce-store:/app # Adjusted to match build context
     depends_on:
       - backend
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: Ijse@1234
+      MYSQL_DATABASE: ecommerce_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+volumes:
+  mysql-data:

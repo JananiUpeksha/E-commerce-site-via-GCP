@@ -1,40 +1,59 @@
 steps:
   # Build the backend Docker image
   - name: 'gcr.io/cloud-builders/docker'
-    args: ['build', '-t', 'us-central1-docker.pkg.dev/$PROJECT_ID/my-ecommerce-images/backend:latest', './backend']
+    args: ['build', '-t', 'us-central1-docker.pkg.dev/total-biplane-470512-s5/my-ecommerce-images/backend:latest', './backend']
 
   # Push the backend Docker image to Artifact Registry
   - name: 'gcr.io/cloud-builders/docker'
-    args: ['push', 'us-central1-docker.pkg.dev/$PROJECT_ID/my-ecommerce-images/backend:latest']
+    args: ['push', 'us-central1-docker.pkg.dev/total-biplane-470512-s5/my-ecommerce-images/backend:latest']
 
   # Build the frontend Docker image
   - name: 'gcr.io/cloud-builders/docker'
-    args: ['build', '-t', 'us-central1-docker.pkg.dev/$PROJECT_ID/my-ecommerce-images/frontend:latest', './frontend']
+    args: ['build', '-t', 'us-central1-docker.pkg.dev/total-biplane-470512-s5/my-ecommerce-images/frontend:latest', './frontend/my-ecommerce-store']
 
   # Push the frontend Docker image to Artifact Registry
   - name: 'gcr.io/cloud-builders/docker'
-    args: ['push', 'us-central1-docker.pkg.dev/$PROJECT_ID/my-ecommerce-images/frontend:latest']
+    args: ['push', 'us-central1-docker.pkg.dev/total-biplane-470512-s5/my-ecommerce-images/frontend:latest']
 
-  # Deploy the backend to Cloud Run
-  - name: 'gcr.io/google.com/cloudsdk/cloud-sdk'
-    args: [
-      'gcloud', 'run', 'deploy', 'backend-service',
-      '--image=us-central1-docker.pkg.dev/$PROJECT_ID/my-ecommerce-images/backend:latest',
-      '--region=us-central1',
-      '--platform=managed',
-      '--allow-unauthenticated',
-      '--set-env-vars=DB_HOST=ACTUAL_DB_IP,DB_USER=root,DB_PASSWORD=online-store,DB_NAME=ecommerce_db,DB_PORT=3306'
-    ]
+  # Deploy the backend to Cloud Run (FIXED)
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    args:
+    - 'gcloud'
+    - 'run'
+    - 'deploy'
+    - 'backend-service'
+    - '--image=us-central1-docker.pkg.dev/total-biplane-470512-s5/my-ecommerce-images/backend:latest'
+    - '--region=us-central1'
+    - '--platform=managed'
+    - '--allow-unauthenticated'
+    - '--set-env-vars=DB_HOST=34.9.171.12,DB_NAME=ecommerce_db,DB_PORT=3306'
+    - '--set-secrets=DB_USER=db-user:latest,DB_PASSWORD=db-password:latest'
+    - '--memory=256Mi'
+    - '--timeout=300'
+    - '--service-account=cloud-build-service-account@total-biplane-470512-s5.iam.gserviceaccount.com'
 
   # Deploy the frontend to Cloud Run
-  - name: 'gcr.io/google.com/cloudsdk/cloud-sdk'
-    args: [
-      'gcloud', 'run', 'deploy', 'frontend-service',
-      '--image=us-central1-docker.pkg.dev/$PROJECT_ID/my-ecommerce-images/frontend:latest',
-      '--region=us-central1',
-      '--platform=managed',
-      '--allow-unauthenticated'
-    ]
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    args:
+    - 'gcloud'
+    - 'run'
+    - 'deploy'
+    - 'frontend-service'
+    - '--image=us-central1-docker.pkg.dev/total-biplane-470512-s5/my-ecommerce-images/frontend:latest'
+    - '--region=us-central1'
+    - '--platform=managed'
+    - '--allow-unauthenticated'
+    - '--memory=256Mi'
+    - '--timeout=300'
 
+# Add IAM permissions for Cloud Build
 options:
   logging: CLOUD_LOGGING_ONLY
+
+# Grant necessary IAM roles to Cloud Build service account
+availableSecrets:
+  secretManager:
+  - versionName: projects/total-biplane-470512-s5/secrets/db-user/versions/latest
+    env: 'DB_USER'
+  - versionName: projects/total-biplane-470512-s5/secrets/db-password/versions/latest
+    env: 'DB_PASSWORD'
