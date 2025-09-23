@@ -1,48 +1,65 @@
 steps:
   # Build the backend Docker image
   - name: 'gcr.io/cloud-builders/docker'
-    args: ['build', '-t', 'us-central1-docker.pkg.dev/total-biplane-470512-s5/my-ecommerce-images/backend:latest', './backend']
+    args: 
+      - 'build'
+      - '-t'
+      - 'us-central1-docker.pkg.dev/$PROJECT_ID/my-ecommerce-images/backend:latest'
+      - './backend'
 
   # Push the backend Docker image to Artifact Registry
   - name: 'gcr.io/cloud-builders/docker'
-    args: ['push', 'us-central1-docker.pkg.dev/total-biplane-470512-s5/my-ecommerce-images/backend:latest']
+    args: 
+      - 'push'
+      - 'us-central1-docker.pkg.dev/$PROJECT_ID/my-ecommerce-images/backend:latest'
 
   # Build the frontend Docker image
   - name: 'gcr.io/cloud-builders/docker'
-    args: ['build', '-t', 'us-central1-docker.pkg.dev/total-biplane-470512-s5/my-ecommerce-images/frontend:latest', './frontend/my-ecommerce-store']
+    args: 
+      - 'build'
+      - '-t'
+      - 'us-central1-docker.pkg.dev/$PROJECT_ID/my-ecommerce-images/frontend:latest'
+      - './frontend/my-ecommerce-store'
 
   # Push the frontend Docker image to Artifact Registry
   - name: 'gcr.io/cloud-builders/docker'
-    args: ['push', 'us-central1-docker.pkg.dev/total-biplane-470512-s5/my-ecommerce-images/frontend:latest']
+    args: 
+      - 'push'
+      - 'us-central1-docker.pkg.dev/$PROJECT_ID/my-ecommerce-images/frontend:latest'
 
-  # Deploy the backend to Cloud Run (SIMPLIFIED - remove secrets for now)
+  # Deploy the backend to Cloud Run
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
     args:
-    - 'gcloud'
-    - 'run'
-    - 'deploy'
-    - 'backend-service'
-    - '--image=us-central1-docker.pkg.dev/total-biplane-470512-s5/my-ecommerce-images/backend:latest'
-    - '--region=us-central1'
-    - '--platform=managed'
-    - '--allow-unauthenticated'
-    - '--set-env-vars=DB_HOST=34.9.171.12,DB_NAME=ecommerce_db,DB_PORT=3306'
-    - '--memory=256Mi'
-    - '--timeout=300'
+      - 'run'
+      - 'deploy'
+      - 'backend-service'
+      - '--image=us-central1-docker.pkg.dev/$PROJECT_ID/my-ecommerce-images/backend:latest'
+      - '--region=us-central1'
+      - '--platform=managed'
+      - '--allow-unauthenticated'
+      - '--set-env-vars=DB_HOST=34.9.171.12,DB_NAME=ecommerce_db,DB_PORT=3306'
+      - '--memory=256Mi'
+      - '--timeout=300'
 
   # Deploy the frontend to Cloud Run
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
     args:
-    - 'gcloud'
-    - 'run'
-    - 'deploy'
-    - 'frontend-service'
-    - '--image=us-central1-docker.pkg.dev/total-biplane-470512-s5/my-ecommerce-images/frontend:latest'
-    - '--region=us-central1'
-    - '--platform=managed'
-    - '--allow-unauthenticated'
-    - '--memory=256Mi'
-    - '--timeout=300'
+      - 'run'
+      - 'deploy'
+      - 'frontend-service'
+      - '--image=us-central1-docker.pkg.dev/$PROJECT_ID/my-ecommerce-images/frontend:latest'
+      - '--region=us-central1'
+      - '--platform=managed'
+      - '--allow-unauthenticated'
+      - '--memory=256Mi'
+      - '--timeout=300'
+      - '--set-env-vars=REACT_APP_API_URL=https://backend-service-860845310384.us-central1.run.app'
 
 options:
   logging: CLOUD_LOGGING_ONLY
+
+images:
+  - 'us-central1-docker.pkg.dev/$PROJECT_ID/my-ecommerce-images/backend:latest'
+  - 'us-central1-docker.pkg.dev/$PROJECT_ID/my-ecommerce-images/frontend:latest'
