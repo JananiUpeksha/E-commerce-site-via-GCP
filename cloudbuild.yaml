@@ -13,15 +13,13 @@ steps:
       - 'push'
       - 'us-central1-docker.pkg.dev/$PROJECT_ID/my-ecommerce-images/backend:latest'
 
-  # Build the frontend Docker image - FIXED
+  # Build the frontend Docker image - CORRECTED PATHS
   - name: 'gcr.io/cloud-builders/docker'
     args: 
       - 'build'
       - '-t'
       - 'us-central1-docker.pkg.dev/$PROJECT_ID/my-ecommerce-images/frontend:latest'
-      - '-f'
-      - 'frontend/my-ecommerce-store/Dockerfile'
-      - 'frontend/my-ecommerce-store'
+      - './frontend/my-ecommerce-store'  # Simple path without -f flag
 
   # Push the frontend Docker image to Artifact Registry
   - name: 'gcr.io/cloud-builders/docker'
